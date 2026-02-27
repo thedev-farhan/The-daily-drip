@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Daily Drip · Coffee Cafe</title>
+  <!-- Tailwind + Inter font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background-color: #1a1a1a; transition: background-color 0.2s ease; }
+    /* glassmorphism base */
+    .glass {
+      background: rgba(26, 26, 26, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 163, 115, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    .glass-card {
+      background: rgba(26, 26, 26, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 163, 115, 0.2);
+    }
+    /* marquee animation */
+    .marquee {
+      display: flex;
+      white-space: nowrap;
+      overflow: hidden;
+      gap: 2rem;
+    }
+    .marquee-content {
+      display: flex;
+      animation: scroll 25s linear infinite;
+      gap: 2rem;
+    }
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    /* magnetic button container */
+    .magnetic {
+      display: inline-block;
+      transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: transform;
+    }
+    /* parallax background */
+    .parallax-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); /* coffee beans */
+      background-size: cover;
+      background-position: center;
+      opacity: 0.15;
+      z-index: -2;
+      will-change: transform;
+    }
+    /* horizontal scroll gallery container */
+    .horizontal-gallery {
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-track {
+      display: flex;
+      height: 100%;
+      width: max-content;
+      will-change: transform;
+    }
+    .gallery-item {
+      width: 40vw;
+      height: 70vh;
+      margin-right: 3rem;
+      border-radius: 2rem;
+      object-fit: cover;
+      box-shadow: 0 20px 40px -10px black;
+    }
+    @media (max-width: 768px) {
+      .gallery-item { width: 80vw; }
+    }
+    /* badges hidden initially for scroll reveal */
+    .reveal-badge {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal-badge.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* hover zoom for menu images */
+    .hover-zoom {
+      transition: transform 0.4s ease;
+    }
+    .hover-zoom:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body class="antialiased text-white">
+
+  <!-- Parallax background (coffee beans) -->
+  <div class="parallax-bg" id="parallaxBg"></div>
+
+  <!-- Glassmorphism Navbar -->
+  <nav class="glass fixed top-4 left-1/2 -translate-x-1/2 w-11/12 md:w-4/5 lg:w-3/4 z-50 rounded-full px-6 py-3 flex justify-between items-center text-sm font-medium text-[#d4a373] border border-[#d4a373]/30 shadow-xl">
+    <div class="text-lg tracking-wide">DAILY DRIP</div>
+    <div class="space-x-8 hidden md:block">
+      <a href="#" class="hover:text-white transition">Coffee</a>
+      <a href="#" class="hover:text-white transition">Pastries</a>
+      <a href="#" class="hover:text-white transition">Story</a>
+      <a href="#" class="hover:text-white transition">Contact</a>
+    </div>
+    <div class="flex gap-3">
+      <span class="px-4 py-1 rounded-full border border-[#d4a373] text-[#d4a373]">4.8 ★</span>
+    </div>
+  </nav>
+
+  <!-- Hero section with video background -->
+  <section class="relative h-screen flex items-center justify-center overflow-hidden">
+    <!-- Background video -->
+    <video autoplay muted loop playsinline class="absolute w-full h-full object-cover z-[-1]">
+      <source src="https://videos.pexels.com/video-files/3129670/3129670-uhd_2560_1440_30fps.mp4" type="video/mp4">
+      <!-- fallback image if video fails -->
+    </video>
+    <div class="absolute inset-0 bg-black/40 z-[-1]"></div> <!-- overlay for readability -->
+    <div class="text-center px-4">
+      <h1 class="text-7xl md:text-9xl font-light tracking-tight text-white drop-shadow-2xl">The Daily Drip</h1>
+      <p class="text-xl md:text-2xl text-[#d4a373] mt-4 tracking-widest">POURED WITH PURPOSE</p>
+    </div>
+    <!-- scroll hint -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-[#d4a373] animate-bounce text-3xl">⌄</div>
+  </section>
+
+  <!-- Marquee reviews (moving text) -->
+  <div class="py-6 bg-[#d4a373]/10 border-y border-[#d4a373]/30 overflow-hidden">
+    <div class="marquee">
+      <div class="marquee-content text-[#d4a373] font-light text-lg md:text-xl">
+        <span>⭐ "Lemon oatmeal cookies are the perfect pairing!"</span>
+        <span>⭐ "Best cold brew in town — smooth and rich."</span>
+        <span>⭐ "The caramel latte is absolute art."</span>
+        <span>⭐ "Friendly staff, cozy vibe."</span>
+        <span>⭐ "Lemon oatmeal cookies are the perfect pairing!"</span>
+        <span>⭐ "Best cold brew in town — smooth and rich."</span>
+        <span>⭐ "The caramel latte is absolute art."</span>
+        <span>⭐ "Friendly staff, cozy vibe."</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Social proof badges (scroll revealed) -->
+  <section class="max-w-7xl mx-auto px-6 py-20 flex flex-wrap justify-center gap-10">
+    <div class="reveal-badge glass-card rounded-2xl px-10 py-6 text-center w-60" id="ratingBadge">
+      <div class="text-5xl text-[#d4a373]">4.8</div>
+      <div class="text-sm uppercase tracking-wider mt-2">Google Rating</div>
+      <div class="text-yellow-400 text-xl">★★★★★</div>
+    </div>
+    <div class="reveal-badge glass-card rounded-2xl px-10 py-6 text-center w-60" id="locationBadge">
+      <div class="text-2xl text-[#d4a373]">📍</div>
+      <div class="text-sm uppercase tracking-wider mt-2">Open daily</div>
+      <div class="text-lg font-medium">7AM – 7PM</div>
+      <div class="text-xs opacity-70">123 Drip Ave, Coffee City</div>
+    </div>
+  </section>
+
+  <!-- Menu Highlights (grid with hover zoom) -->
+  <section class="max-w-7xl mx-auto px-6 py-20" id="menuSection">
+    <h2 class="text-4xl md:text-5xl font-light text-[#d4a373] text-center mb-16">THIS WEEK'S <span class="text-white">HIGHLIGHTS</span></h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- item 1 -->
+      <div class="glass-card rounded-3xl p-5 text-center">
+        <img src="https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Lemon cookie" class="rounded-2xl h-64 w-full object-cover hover-zoom">
+        <h3 class="text-2xl mt-4">Lemon Oatmeal Cookie</h3>
+        <p class="text-[#d4a373]">$4.5</p>
+      </div>
+      <!-- item 2 -->
+      <div class="glass-card rounded-3xl p-5 text-center">
+        <img src="https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Iced Caramel Coffee" class="rounded-2xl h-64 w-full object-cover hover-zoom">
+        <h3 class="text-2xl mt-4">Iced Caramel Coffee</h3>
+        <p class="text-[#d4a373]">$5.5</p>
+      </div>
+      <!-- item 3 -->
+      <div class="glass-card rounded-3xl p-5 text-center">
+        <img src="https://images.pexels.com/photos/373639/pexels-photo-373639.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Croissant" class="rounded-2xl h-64 w-full object-cover hover-zoom">
+        <h3 class="text-2xl mt-4">Almond Croissant</h3>
+        <p class="text-[#d4a373]">$5.0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Horizontal scroll gallery (Apple style) -->
+  <section class="horizontal-gallery">
+    <div class="gallery-track" id="galleryTrack">
+      <img src="https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=800" class="gallery-item" alt="Lemon cookie">
+      <img src="https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=800" class="gallery-item" alt="Iced coffee">
+      <img src="https://images.pexels.com/photos/324028/pexels-photo-324028.jpeg?auto=compress&cs=tinysrgb&w=800" class="gallery-item" alt="Pastries">
+      <img src="https://images.pexels.com/photos/4066290/pexels-photo-4066290.jpeg?auto=compress&cs=tinysrgb&w=800" class="gallery-item" alt="Latte art">
+    </div>
+  </section>
+
+  <!-- Call to action with magnetic buttons -->
+  <section class="py-28 flex justify-center gap-8 items-center flex-wrap">
+    <div class="magnetic" id="orderBtn">
+      <button class="bg-[#d4a373] text-[#1a1a1a] px-12 py-5 rounded-full text-2xl font-semibold shadow-xl hover:shadow-2xl transition-all">Order Now</button>
+    </div>
+    <div class="magnetic" id="directionsBtn">
+      <button class="glass border border-[#d4a373] text-[#d4a373] px-12 py-5 rounded-full text-2xl font-semibold hover:bg-[#d4a373]/10 transition-all">Directions</button>
+    </div>
+  </section>
+
+  <!-- Footer (simple) -->
+  <footer class="text-center py-8 text-white/30 text-sm border-t border-[#d4a373]/20">
+    © 2026 The Daily Drip · crafted with love
+  </footer>
+
+  <script>
+    // register ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ---- Parallax background (coffee beans moves slower) ----
+    gsap.to('#parallaxBg', {
+      y: 200,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: 'body',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.5
+      }
+    });
+
+    // ---- Scroll‑triggered reveals (rating & location badges) ----
+    const badges = document.querySelectorAll('.reveal-badge');
+    badges.forEach(badge => {
+      ScrollTrigger.create({
+        trigger: badge,
+        start: 'top 85%',
+        onEnter: () => badge.classList.add('show'),
+        once: true
+      });
+    });
+
+    // ---- Background color transition (charcoal → espresso brown) ----
+    ScrollTrigger.create({
+      trigger: '#menuSection',
+      start: 'top center',
+      end: 'bottom center',
+      onUpdate: (self) => {
+        // mix between #1a1a1a and #3e2c1f (espresso brown)
+        const startColor = [26, 26, 26];   // #1a1a1a
+        const endColor = [62, 44, 31];      // #3e2c1f
+        const r = Math.round(startColor[0] + (endColor[0] - startColor[0]) * self.progress);
+        const g = Math.round(startColor[1] + (endColor[1] - startColor[1]) * self.progress);
+        const b = Math.round(startColor[2] + (endColor[2] - startColor[2]) * self.progress);
+        document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      }
+    });
+
+    // ---- Horizontal scroll gallery (Apple style) ----
+    const galleryTrack = document.getElementById('galleryTrack');
+    if (galleryTrack) {
+      // calculate total scroll distance: track width minus viewport width
+      const trackWidth = galleryTrack.scrollWidth;
+      const viewportWidth = window.innerWidth;
+      const maxScroll = trackWidth - viewportWidth;
+
+      gsap.to(galleryTrack, {
+        x: -maxScroll,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.horizontal-gallery',
+          start: 'top top',
+          end: () => `+=${trackWidth - viewportWidth}`, // dynamic end
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true
+        }
+      });
+    }
+
+    // ---- Magnetic hover effect for buttons ----
+    const magnets = document.querySelectorAll('.magnetic');
+    magnets.forEach(btn => {
+      const btnEl = btn.querySelector('button');
+      if (!btnEl) return;
+
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        // move button up to 30% of distance
+        btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0,0)';
+      });
+    });
+
+    // ---- Refresh ScrollTrigger on window resize to recalc horizontal gallery ----
+    window.addEventListener('resize', () => {
+      ScrollTrigger.refresh();
+    });
+  </script>
+</body>
+</html>
